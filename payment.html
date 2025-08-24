@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WasteMaster Payment</title>
+    <link rel="stylesheet" href="./styles/dashboard.css">
+    <link rel="stylesheet" href="./styles/responsive.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="./images/icons8-home-50.png" alt="Waste Master Logo" class="logo">
+                <h2>WasteMaster</h2>
+                <span class="sidebar-sub">Eco-Friendly Solutions</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">🏠</span> Dashboard</a></li>
+                    <li><a href="requests.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">📦</span> Requests</a></li>
+                    <li class="active"><a href="payment.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">💳</span> Payment Info</a></li>
+                    <li><a href="settings.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">⚙️</span> Settings</a></li>
+                    <li><a href="index.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">🏠</span> Back to Home</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="sidebar-slogan">🌱 Making waste management sustainable</span>
+            </div>
+        </aside>
+        <div class="main-content">
+            <div class="top-bar">
+                <span class="greeting" id="userGreeting">Hello, User 👋</span>
+                <form class="search-bar" onsubmit="return false;">
+                    <input type="text" placeholder="Search..." aria-label="Search">
+                </form>
+                <div class="right-icons">
+                    <button class="notification-btn" aria-label="Notifications">
+                        <span class="notification-icon">🔔</span>
+                        <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                    </button>
+                    <div class="profile-avatar" id="userProfile">
+                        <div id="userAvatar" class="user-avatar">
+                            <img id="userPhoto" src="./images/chat_lady.png" alt="User Avatar" style="display: none;">
+                            <div id="userInitials" class="user-initials" style="display: none;"></div>
+                        </div>
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <div class="profile-info">
+                                <span id="userName">Loading...</span>
+                                <span id="userEmail">loading@email.com</span>
+                            </div>
+                            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <header class="dashboard-header">
+                <h1>Payment Information</h1>
+                <p class="dashboard-desc">Manage your payment methods and view transaction history.</p>
+            </header>
+            <section class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-title">This Month <span class="stat-icon">💲</span></div>
+                    <div class="stat-value" id="monthlySpending">₵0.00</div>
+                    <div class="stat-trend" id="monthlyTrend">No transactions yet</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Payment Methods <span class="stat-icon">💳</span></div>
+                    <div class="stat-value" id="paymentMethodsCount">0</div>
+                    <div class="stat-trend">Active payment methods</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Next Billing <span class="stat-icon">📅</span></div>
+                    <div class="stat-value" id="nextBilling">-</div>
+                    <div class="stat-trend" id="billingFrequency">No active subscription</div>
+                </div>
+            </section>
+            <section class="subscription-options">
+                <h2><span class="activity-icon">🔄</span> Subscription Options</h2>
+                <div class="subscription-cards">
+                    <div class="subscription-card" id="standardPlan">
+                        <h3>Standard Plan</h3>
+                        <p>₵19.99/month</p>
+                        <ul>
+                            <li>Weekly waste pickup</li>
+                            <li>Up to 3 bulk pickups/month</li>
+                            <li>Email support</li>
+                        </ul>
+                        <button class="action-btn" id="standardPlanBtn" onclick="selectPlan('standard')">Subscribe</button>
+                    </div>
+                    <div class="subscription-card" id="premiumPlan">
+                        <h3>Premium Plan</h3>
+                        <p>₵29.99/month</p>
+                        <ul>
+                            <li>Twice-weekly waste pickup</li>
+                            <li>Unlimited bulk pickups</li>
+                            <li>Priority support</li>
+                        </ul>
+                        <button class="action-btn" id="premiumPlanBtn" onclick="selectPlan('premium')">Subscribe</button>
+                    </div>
+                </div>
+            </section>
+            <section class="quick-actions" style="margin-top:2.5rem;">
+                <h2><span class="activity-icon">💳</span> Payment Methods <button class="action-btn primary" style="float:right;" onclick="addPaymentMethod()">+ Add Method</button></h2>
+                <div class="payment-method-list" id="paymentMethodList">
+                    <div class="loading-placeholder">Loading payment methods...</div>
+                </div>
+            </section>
+            <section class="recent-activity" style="margin-top:2.5rem;">
+                <div class="transaction-history-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem;">
+                    <h2>Transaction History</h2>
+                    <div class="export-options export-options-horizontal">
+                        <button class="action-btn export-btn" onclick="exportTransactions('csv')">Export CSV</button>
+                        <button class="action-btn export-btn" onclick="exportTransactions('pdf')">Export PDF</button>
+                    </div>
+                </div>
+                <div class="activity-list transaction-list" id="transactionList">
+                    <div class="loading-placeholder">Loading transactions...</div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <div id="addPaymentModal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <button class="modal-close" id="closeAddPaymentModal" aria-label="Close">&times;</button>
+            <h2 class="modal-title">Add Payment Method</h2>
+            <form class="request-form" id="addPaymentForm" onsubmit="return addPaymentMethodSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label">Payment Type *</label>
+                    <select class="form-input" id="paymentType" required>
+                        <option value="card">Credit/Debit Card</option>
+                        <option value="bank">Bank Account</option>
+                        <option value="momo">Mobile Money</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Account/Card Number *</label>
+                    <input class="form-input" id="paymentNumber" required placeholder="Enter number or account">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Expiry (if card)</label>
+                    <input class="form-input" id="paymentExpiry" placeholder="MM/YY">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">
+                        <input type="checkbox" id="isDefault" style="margin-right: 8px;">
+                        Set as default payment method
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="action-btn" id="cancelAddPaymentModal">Cancel</button>
+                    <button type="submit" class="action-btn primary">Add Method</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script type="module">
+        import { authService } from './js/auth-service.js';
+        import { paymentService } from './js/payment-service.js';
+        import { notificationService } from './js/notification-service.js';
+        
+        let currentUser = null;
+        let unsubscribeFunctions = [];
+
+        // Initialize the page
+        async function initializePage() {
+            try {
+                // Wait for auth service to be ready
+                await new Promise(resolve => {
+                    if (authService.isAuthenticated()) {
+                        resolve();
+                    } else {
+                        authService.onAuthStateChanged(resolve);
+                    }
+                });
+
+                currentUser = authService.getCurrentUser();
+                if (!currentUser) {
+                    window.location.href = './login.html';
+                    return;
+                }
+
+                // Load user profile
+                await loadUserProfile();
+                
+                // Setup profile dropdown
+                setupProfileDropdown();
+                
+                // Set up real-time listeners
+                setupRealtimeListeners();
+                
+                // Load initial data
+                await loadInitialData();
+                
+                // Update notification badge
+                updateNotificationBadge();
+                
+            } catch (error) {
+                console.error('Error initializing page:', error);
+                notificationService.error('Error loading page data');
+            }
+        }
+
+        // Load user profile
+        async function loadUserProfile() {
+            try {
+                const profile = await authService.getUserProfile(currentUser.uid);
+                if (profile) {
+                    const greeting = document.getElementById('userGreeting');
+                    const firstName = profile.firstName || profile.email?.split('@')[0] || 'User';
+                    greeting.textContent = `Hello, ${firstName} 👋`;
+
+                    // Update profile dropdown
+                    document.getElementById('userName').textContent = `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'User';
+                    document.getElementById('userEmail').textContent = profile.email || currentUser.email || '';
+
+                    // Update avatar
+                    updateUserAvatar(profile);
+                } else {
+                    // No profile found, use basic user info
+                    const greeting = document.getElementById('userGreeting');
+                    const firstName = currentUser.displayName?.split(' ')[0] || currentUser.email?.split('@')[0] || 'User';
+                    greeting.textContent = `Hello, ${firstName} 👋`;
+
+                    // Update profile dropdown with basic info
+                    document.getElementById('userName').textContent = currentUser.displayName || 'User';
+                    document.getElementById('userEmail').textContent = currentUser.email || '';
+
+                    // Update avatar with basic info
+                    updateUserAvatar(null, currentUser);
+                }
+            } catch (error) {
+                console.error('Error loading user profile:', error);
+                // Fallback to basic user info
+                const greeting = document.getElementById('userGreeting');
+                const firstName = currentUser.displayName?.split(' ')[0] || currentUser.email?.split('@')[0] || 'User';
+                greeting.textContent = `Hello, ${firstName} 👋`;
+
+                // Update profile dropdown with basic info
+                document.getElementById('userName').textContent = currentUser.displayName || 'User';
+                document.getElementById('userEmail').textContent = currentUser.email || '';
+
+                // Update avatar with basic info
+                updateUserAvatar(null, currentUser);
+            }
+        }
+
+        // Update user avatar
+        function updateUserAvatar(profile, user = null) {
+            const userPhoto = document.getElementById('userPhoto');
+            const userInitials = document.getElementById('userInitials');
+            
+            if (profile && profile.photoURL) {
+                userPhoto.src = profile.photoURL;
+                userPhoto.style.display = 'block';
+                userInitials.style.display = 'none';
+            } else if (user && user.photoURL) {
+                userPhoto.src = user.photoURL;
+                userPhoto.style.display = 'block';
+                userInitials.style.display = 'none';
+            } else {
+                // Generate avatar with initials
+                const firstName = profile?.firstName || user?.displayName?.split(' ')[0] || '';
+                const lastName = profile?.lastName || user?.displayName?.slice(1).join(' ') || '';
+                const initials = generateInitials(firstName, lastName);
+                
+                if (initials) {
+                    userInitials.textContent = initials;
+                    userInitials.style.backgroundColor = generateAvatarColor(firstName + lastName);
+                    userInitials.style.display = 'flex';
+                    userPhoto.style.display = 'none';
+                } else {
+                    // Fallback to default image
+                    userPhoto.src = './images/chat_lady.png';
+                    userPhoto.style.display = 'block';
+                    userInitials.style.display = 'none';
+                }
+            }
+        }
+
+        // Generate avatar initials from name
+        function generateInitials(firstName, lastName) {
+            const first = firstName ? firstName.charAt(0).toUpperCase() : '';
+            const last = lastName ? lastName.charAt(0).toUpperCase() : '';
+            return first + last;
+        }
+
+        // Generate avatar background color based on name
+        function generateAvatarColor(name) {
+            const colors = [
+                '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
+                '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9'
+            ];
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return colors[Math.abs(hash) % colors.length];
+        }
+
+        // Update notification badge
+        function updateNotificationBadge() {
+            const notificationBadge = document.getElementById('notificationBadge');
+            // For now, set to 0, but this could be updated with real notification data
+            notificationBadge.textContent = '0';
+            notificationBadge.style.display = 'none'; // Hide if no notifications
+        }
+
+        // Setup profile dropdown
+        function setupProfileDropdown() {
+            const profileAvatar = document.getElementById('userProfile');
+            const profileDropdown = document.getElementById('profileDropdown');
+
+            profileAvatar.addEventListener('click', () => {
+                profileDropdown.classList.toggle('show');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!profileAvatar.contains(e.target)) {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+        }
+
+        // Set up real-time listeners
+        function setupRealtimeListeners() {
+            // Listen to subscription changes
+            const subscriptionUnsubscribe = paymentService.subscribeToUserSubscription(
+                currentUser.uid, 
+                handleSubscriptionUpdate
+            );
+            unsubscribeFunctions.push(subscriptionUnsubscribe);
+
+            // Listen to payment methods changes
+            const paymentMethodsUnsubscribe = paymentService.subscribeToUserPaymentMethods(
+                currentUser.uid, 
+                handlePaymentMethodsUpdate
+            );
+            unsubscribeFunctions.push(paymentMethodsUnsubscribe);
+
+            // Listen to transaction changes
+            const transactionsUnsubscribe = paymentService.subscribeToUserTransactions(
+                currentUser.uid, 
+                handleTransactionsUpdate
+            );
+            unsubscribeFunctions.push(transactionsUnsubscribe);
+        }
+
+        // Handle subscription updates
+        function handleSubscriptionUpdate(subscription) {
+            updateSubscriptionUI(subscription);
+            updateBillingInfo(subscription);
+        }
+
+        // Handle payment methods updates
+        function handlePaymentMethodsUpdate(paymentMethods) {
+            updatePaymentMethodsUI(paymentMethods);
+            updatePaymentMethodsCount(paymentMethods.length);
+        }
+
+        // Handle transactions updates
+        function handleTransactionsUpdate(transactions) {
+            updateTransactionsUI(transactions);
+            updateMonthlySpending(transactions);
+        }
+
+        // Load initial data
+        async function loadInitialData() {
+            try {
+                // Load subscription
+                const subscription = await paymentService.getUserSubscription(currentUser.uid);
+                handleSubscriptionUpdate(subscription);
+
+                // Load payment methods
+                const paymentMethods = await paymentService.getUserPaymentMethods(currentUser.uid);
+                handlePaymentMethodsUpdate(paymentMethods);
+
+                // Load transactions
+                const transactions = await paymentService.getUserTransactions(currentUser.uid);
+                handleTransactionsUpdate(transactions);
+
+            } catch (error) {
+                console.error('Error loading initial data:', error);
+                notificationService.error('Error loading data');
+            }
+        }
+
+        // Update subscription UI
+        function updateSubscriptionUI(subscription) {
+            const standardPlan = document.getElementById('standardPlan');
+            const premiumPlan = document.getElementById('premiumPlan');
+            const standardBtn = document.getElementById('standardPlanBtn');
+            const premiumBtn = document.getElementById('premiumPlanBtn');
+
+            // Reset all plans
+            standardPlan.classList.remove('selected');
+            premiumPlan.classList.remove('selected');
+            standardBtn.textContent = 'Subscribe';
+            premiumBtn.textContent = 'Subscribe';
+
+            if (subscription) {
+                if (subscription.plan === 'standard') {
+                    standardPlan.classList.add('selected');
+                    standardBtn.textContent = 'Current Plan';
+                } else if (subscription.plan === 'premium') {
+                    premiumPlan.classList.add('selected');
+                    premiumBtn.textContent = 'Current Plan';
+                }
+            }
+        }
+
+        // Update billing info
+        function updateBillingInfo(subscription) {
+            const nextBilling = document.getElementById('nextBilling');
+            const billingFrequency = document.getElementById('billingFrequency');
+
+            if (subscription) {
+                const nextBillingDate = new Date(subscription.nextBilling.seconds * 1000);
+                nextBilling.textContent = nextBillingDate.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric' 
+                });
+                billingFrequency.textContent = `${subscription.frequency} subscription`;
+            } else {
+                nextBilling.textContent = '-';
+                billingFrequency.textContent = 'No active subscription';
+            }
+        }
+
+        // Update payment methods UI
+        function updatePaymentMethodsUI(paymentMethods) {
+            const paymentMethodList = document.getElementById('paymentMethodList');
+            
+            if (paymentMethods.length === 0) {
+                paymentMethodList.innerHTML = '<div class="empty-state">No payment methods added yet. Add your first payment method to get started.</div>';
+                return;
+            }
+
+            let html = '';
+            paymentMethods.forEach(method => {
+                const icon = paymentService.getPaymentMethodIcon(method.type);
+                const description = paymentService.getPaymentMethodDescription(method.type, method.expiry);
+                const defaultBadge = method.isDefault ? '<span class="activity-status scheduled">Default</span>' : '';
+                
+                html += `
+                    <div class="payment-method-card" id="method-${method.id}">
+                        <span class="stat-icon">${icon}</span>
+                        <span class="payment-method-title">
+                            ${method.type === 'momo' ? 'Mobile Money' : (method.type === 'bank' ? 'Checking' : 'Card')} ****${method.lastFour}
+                            ${defaultBadge}
+                        </span>
+                        <span class="payment-method-desc">${description}</span>
+                        <div class="payment-method-actions">
+                            ${!method.isDefault ? `<button class="action-btn" onclick="setDefaultPaymentMethod('${method.id}')">Set Default</button>` : ''}
+                            <button class="action-btn" onclick="editPaymentMethod('${method.id}')">Edit</button>
+                            <button class="action-btn" onclick="removePaymentMethod('${method.id}')">Remove</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            paymentMethodList.innerHTML = html;
+        }
+
+        // Update payment methods count
+        function updatePaymentMethodsCount(count) {
+            document.getElementById('paymentMethodsCount').textContent = count;
+        }
+
+        // Update transactions UI
+        function updateTransactionsUI(transactions) {
+            const transactionList = document.getElementById('transactionList');
+            
+            if (transactions.length === 0) {
+                transactionList.innerHTML = '<div class="empty-state">No transactions yet. Your transaction history will appear here.</div>';
+                return;
+            }
+
+            let html = '';
+            transactions.forEach(transaction => {
+                const status = transaction.status;
+                const statusClass = status === 'completed' ? 'completed' : 
+                                  status === 'pending' ? 'pending' : 'cancelled';
+                const icon = status === 'completed' ? '✔️' : 
+                            status === 'pending' ? '⏰' : '❌';
+                
+                const date = new Date(transaction.createdAt.seconds * 1000).toLocaleDateString('en-US', {
+                    month: 'numeric',
+                    day: 'numeric',
+                    year: 'numeric'
+                });
+
+                html += `
+                    <div class="transaction-card ${statusClass}">
+                        <span class="transaction-icon">${icon}</span>
+                        <div class="transaction-info">
+                            <span class="transaction-title">${transaction.description || 'Transaction'}</span>
+                            <span class="transaction-meta">${date} • ${transaction.type}</span>
+                        </div>
+                        <span class="transaction-amount">₵${transaction.amount?.toFixed(2) || '0.00'}</span>
+                        <span class="transaction-status ${statusClass}">${status}</span>
+                    </div>
+                `;
+            });
+            
+            transactionList.innerHTML = html;
+        }
+
+        // Update monthly spending
+        function updateMonthlySpending(transactions) {
+            const monthlySpending = document.getElementById('monthlySpending');
+            const monthlyTrend = document.getElementById('monthlyTrend');
+            
+            const currentMonthTotal = paymentService.calculateMonthlySpending(transactions);
+            monthlySpending.textContent = `₵${currentMonthTotal.toFixed(2)}`;
+            
+            if (currentMonthTotal === 0) {
+                monthlyTrend.textContent = 'No transactions yet';
+            } else {
+                monthlyTrend.textContent = 'This month\'s spending';
+            }
+        }
+
+        // Global functions for onclick handlers
+        window.selectPlan = async function(plan) {
+            if (!currentUser) {
+                notificationService.error('Please log in to subscribe');
+                return;
+            }
+
+            try {
+                const planData = {
+                    plan: plan,
+                    price: plan === 'standard' ? 19.99 : 29.99,
+                    frequency: 'monthly'
+                };
+
+                await paymentService.createSubscription(currentUser.uid, planData);
+                
+                // Create a transaction record
+                await paymentService.createTransaction(currentUser.uid, {
+                    amount: planData.price,
+                    type: 'subscription',
+                    status: 'completed',
+                    description: `${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan Subscription`
+                });
+
+                notificationService.success('Subscription updated successfully!');
+            } catch (error) {
+                console.error('Error selecting plan:', error);
+                notificationService.error('Error updating subscription');
+            }
+        };
+
+        window.addPaymentMethod = function() {
+            document.getElementById('addPaymentModal').style.display = 'flex';
+        };
+
+        window.addPaymentMethodSubmit = async function(e) {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                notificationService.error('Please log in to add payment methods');
+                return;
+            }
+
+            try {
+                const type = document.getElementById('paymentType').value;
+                const number = document.getElementById('paymentNumber').value;
+                const expiry = document.getElementById('paymentExpiry').value;
+                const isDefault = document.getElementById('isDefault').checked;
+
+                const methodData = {
+                    type,
+                    number,
+                    expiry: expiry || null,
+                    isDefault
+                };
+
+                await paymentService.addPaymentMethod(currentUser.uid, methodData);
+                
+                document.getElementById('addPaymentModal').style.display = 'none';
+                document.getElementById('addPaymentForm').reset();
+                
+                notificationService.success('Payment method added successfully!');
+            } catch (error) {
+                console.error('Error adding payment method:', error);
+                notificationService.error('Error adding payment method');
+            }
+            
+            return false;
+        };
+
+        window.removePaymentMethod = async function(methodId) {
+            if (!currentUser) return;
+            
+            if (confirm('Are you sure you want to remove this payment method?')) {
+                try {
+                    await paymentService.removePaymentMethod(methodId);
+                    notificationService.success('Payment method removed successfully!');
+                } catch (error) {
+                    console.error('Error removing payment method:', error);
+                    notificationService.error('Error removing payment method');
+                }
+            }
+        };
+
+        window.setDefaultPaymentMethod = async function(methodId) {
+            if (!currentUser) return;
+            
+            try {
+                await paymentService.setDefaultPaymentMethod(methodId, currentUser.uid);
+                notificationService.success('Default payment method updated!');
+            } catch (error) {
+                console.error('Error setting default payment method:', error);
+                notificationService.error('Error updating default payment method');
+            }
+        };
+
+        window.editPaymentMethod = function(methodId) {
+            notificationService.info('Edit functionality coming soon!');
+        };
+
+        window.exportTransactions = function(format) {
+            notificationService.info(`${format.toUpperCase()} export coming soon!`);
+        };
+
+        // Logout function
+        window.logout = async function() {
+            try {
+                await authService.signOut();
+                window.location.href = './login.html';
+            } catch (error) {
+                console.error('Error signing out:', error);
+                notificationService.error('Error signing out');
+            }
+        };
+
+        // Modal close handlers
+        document.getElementById('closeAddPaymentModal').onclick = function() {
+            document.getElementById('addPaymentModal').style.display = 'none';
+        };
+        
+        document.getElementById('cancelAddPaymentModal').onclick = function() {
+            document.getElementById('addPaymentModal').style.display = 'none';
+        };
+
+        // Initialize the page when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initializePage);
+
+        // Cleanup listeners when page unloads
+        window.addEventListener('beforeunload', () => {
+            unsubscribeFunctions.forEach(unsubscribe => {
+                if (typeof unsubscribe === 'function') {
+                    unsubscribe();
+                }
+            });
+        });
+    </script>
+    <script src="./js/mobile-nav.js"></script>
+</body>
+</html> 

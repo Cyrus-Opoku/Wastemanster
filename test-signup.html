@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Signup - WasteMaster</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .error {
+            color: red;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        .success {
+            color: green;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Firebase Signup Test</h1>
+        <p>This page tests the Firebase configuration and signup functionality.</p>
+        
+        <form id="testForm">
+            <div class="form-group">
+                <label for="testEmail">Email:</label>
+                <input type="email" id="testEmail" placeholder="test@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="testPassword">Password:</label>
+                <input type="password" id="testPassword" placeholder="password123" required>
+            </div>
+            <button type="submit" id="testBtn">Test Signup</button>
+        </form>
+        
+        <div id="status"></div>
+        
+        <div class="log" id="log">
+            <strong>Console Log:</strong><br>
+            <div id="logContent"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from './js/firebase-config.js';
+        import { createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { setDoc, doc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Override console.log to show in our log div
+        const originalLog = console.log;
+        const originalError = console.error;
+        const logContent = document.getElementById('logContent');
+        
+        function addToLog(message, type = 'log') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.style.color = type === 'error' ? 'red' : 'black';
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            logContent.appendChild(logEntry);
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addToLog(args.join(' '));
+        };
+
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addToLog(args.join(' '), 'error');
+        };
+
+        // Test Firebase connection
+        console.log('Testing Firebase connection...');
+        
+        try {
+            console.log('Firebase Auth initialized:', !!auth);
+            console.log('Firebase Firestore initialized:', !!db);
+            console.log('Firebase config loaded successfully');
+        } catch (error) {
+            console.error('Firebase initialization error:', error);
+        }
+
+        // Handle form submission
+        document.getElementById('testForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const statusDiv = document.getElementById('status');
+            const testBtn = document.getElementById('testBtn');
+            const email = document.getElementById('testEmail').value;
+            const password = document.getElementById('testPassword').value;
+            
+            // Clear previous status
+            statusDiv.innerHTML = '';
+            statusDiv.className = '';
+            
+            // Disable button
+            testBtn.disabled = true;
+            testBtn.textContent = 'Testing...';
+            
+            try {
+                console.log('Starting test signup with email:', email);
+                
+                // Create test user
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+                
+                console.log('Test user created successfully:', user.uid);
+                
+                // Create test profile in Firestore
+                const userData = {
+                    email: email,
+                    firstName: 'Test',
+                    lastName: 'User',
+                    createdAt: new Date(),
+                    emailVerified: false,
+                    uid: user.uid,
+                    isTestUser: true
+                };
+                
+                await setDoc(doc(db, 'users', user.uid), userData);
+                console.log('Test user profile created in Firestore');
+                
+                // Show success
+                statusDiv.innerHTML = `
+                    <div class="success">
+                        <strong>✅ Test Successful!</strong><br>
+                        User created: ${user.uid}<br>
+                        Email: ${email}<br>
+                        Profile saved to Firestore
+                    </div>
+                `;
+                
+                console.log('Test completed successfully');
+                
+            } catch (error) {
+                console.error('Test signup failed:', error);
+                
+                let errorMessage = 'Test failed: ' + error.message;
+                
+                switch (error.code) {
+                    case 'auth/email-already-in-use':
+                        errorMessage = 'Test email already exists. Try a different email.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage = 'Please enter a valid email address.';
+                        break;
+                    case 'auth/weak-password':
+                        errorMessage = 'Password should be at least 6 characters.';
+                        break;
+                    case 'auth/network-request-failed':
+                        errorMessage = 'Network error. Check your internet connection.';
+                        break;
+                }
+                
+                statusDiv.innerHTML = `<div class="error"><strong>❌ Test Failed:</strong><br>${errorMessage}</div>`;
+            } finally {
+                // Re-enable button
+                testBtn.disabled = false;
+                testBtn.textContent = 'Test Signup';
+            }
+        });
+
+        console.log('Test page loaded and ready');
+    </script>
+</body>
+</html> 

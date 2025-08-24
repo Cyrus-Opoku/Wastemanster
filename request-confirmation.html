@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Submitted - WasteMaster</title>
+  <link rel="stylesheet" href="./styles/dashboard.css">
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f3fcf6; }
+    .confirmation-container {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 4px 32px 0 rgba(60,72,88,0.13);
+      padding: 2.5rem 2.5rem 2rem 2.5rem;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+    .confirmation-icon {
+      font-size: 3.5rem;
+      color: #27ae60;
+      margin-bottom: 1rem;
+    }
+    .confirmation-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #27ae60;
+      margin-bottom: 0.5rem;
+    }
+    .confirmation-message {
+      color: #333;
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+    }
+    .confirmation-actions button {
+      background: #27ae60;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 0.9em 2.2em;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px 0 rgba(60,72,88,0.10);
+      margin: 0.5rem 0.5rem 0 0.5rem;
+    }
+    .confirmation-actions button:hover {
+      background: #219150;
+    }
+  </style>
+</head>
+<body>
+  <div class="confirmation-container">
+    <div class="confirmation-icon">✔️</div>
+    <div class="confirmation-title">Request Submitted!</div>
+    <div class="confirmation-message">
+      Thank you for scheduling your waste pickup.<br>
+      We have received your request and will process it shortly.<br>
+      You can track or manage your requests from your dashboard.
+    </div>
+    <div id="confirmationDetails" class="confirmation-details" style="margin:1.5em 0 1em 0;"></div>
+    <div class="confirmation-actions">
+      <button onclick="window.location.href='requests.html'">Go to Dashboard</button>
+      <button onclick="window.location.href='requests.html#new'">Make Another Request</button>
+    </div>
+  </div>
+  <script>
+    // Show last request details if available
+    const detailsDiv = document.getElementById('confirmationDetails');
+    try {
+      const data = JSON.parse(sessionStorage.getItem('lastRequestDetails'));
+      if (data) {
+        detailsDiv.innerHTML = `
+          <div style='text-align:left;background:#f8f8f8;padding:1.2em 1.5em;border-radius:12px;box-shadow:0 2px 8px #0001;'>
+            <b>Type:</b> ${data.type}<br>
+            <b>Address:</b> ${data.address}<br>
+            <b>Phone:</b> ${data.phone}<br>
+            <b>Date:</b> ${data.date}<br>
+            <b>Time:</b> ${data.time}<br>
+            ${data.wasteDescription ? `<b>Description:</b> ${data.wasteDescription}<br>` : ''}
+            ${data.specialInstructions ? `<b>Instructions:</b> ${data.specialInstructions}<br>` : ''}
+          </div>
+        `;
+      }
+    } catch {}
+  </script>
+</body>
+</html> 

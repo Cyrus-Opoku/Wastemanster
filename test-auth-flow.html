@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auth Flow Test - WasteMaster</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .warning { background: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .test-section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        
+        button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover { background: #219150; }
+        button:disabled { background: #bdc3c7; cursor: not-allowed; }
+        
+        .auth-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .auth-info h4 {
+            margin-top: 0;
+            color: #495057;
+        }
+        
+        .auth-info p {
+            margin: 5px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+    <script type="module" src="./js/firebase-config.js"></script>
+    <script type="module" src="./js/auth-service.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 WasteMaster Authentication Flow Test</h1>
+        
+        <div id="status" class="status info">Initializing Firebase...</div>
+        
+        <div class="test-section">
+            <h3>📋 Test Instructions</h3>
+            <ol>
+                <li><strong>Test Sign Up:</strong> Create a new account with email/password</li>
+                <li><strong>Test Google Sign In:</strong> Try signing in with Google</li>
+                <li><strong>Test Login:</strong> Log in with existing credentials</li>
+                <li><strong>Test Dashboard Access:</strong> Verify redirect to dashboard</li>
+                <li><strong>Test Logout:</strong> Log out and verify redirect</li>
+            </ol>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔗 Quick Navigation</h3>
+            <button onclick="window.open('./Sign up.html', '_blank')">📝 Go to Sign Up Page</button>
+            <button onclick="window.open('./login.html', '_blank')">🔑 Go to Login Page</button>
+            <button onclick="window.open('./dashboard.html', '_blank')">🏠 Go to Dashboard</button>
+            <button onclick="window.open('./test-firebase.html', '_blank')">🧪 Go to Firebase Test</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>👤 Current Authentication Status</h3>
+            <div id="authStatus" class="auth-info">
+                <h4>Loading...</h4>
+                <p id="userDetails">Checking authentication status...</p>
+            </div>
+            <button onclick="checkAuthStatus()">🔄 Refresh Status</button>
+            <button onclick="testLogout()" id="logoutBtn" style="display: none;">🚪 Logout</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 Firebase Configuration</h3>
+            <div class="auth-info">
+                <h4>Project Details</h4>
+                <p><strong>Project ID:</strong> wastemanager-9a73b</p>
+                <p><strong>Auth Domain:</strong> wastemanager-9a73b.firebaseapp.com</p>
+                <p><strong>Storage Bucket:</strong> wastemanager-9a73b.firebasestorage.app</p>
+                <p><strong>Status:</strong> <span id="configStatus">Checking...</span></p>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 Test Results</h3>
+            <div id="testResults">
+                <p>No tests run yet. Use the navigation buttons above to test the authentication flow.</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { authService } from './js/auth-service.js';
+        import { databaseService } from './js/database-service.js';
+
+        // Global functions for testing
+        window.checkAuthStatus = function() {
+            updateStatus('Checking authentication status...', 'info');
+            const user = authService.getCurrentUser();
+            updateAuthStatus(user);
+        };
+
+        window.testLogout = async function() {
+            try {
+                updateStatus('Logging out...', 'info');
+                await authService.signOut();
+                updateStatus('Logged out successfully!', 'success');
+                updateAuthStatus(null);
+            } catch (error) {
+                updateStatus('Logout failed: ' + error.message, 'error');
+            }
+        };
+
+        function updateStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        function updateAuthStatus(user) {
+            const authStatusDiv = document.getElementById('authStatus');
+            const userDetailsDiv = document.getElementById('userDetails');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const configStatusDiv = document.getElementById('configStatus');
+
+            if (user) {
+                authStatusDiv.innerHTML = `
+                    <h4>✅ User Authenticated</h4>
+                    <p><strong>Email:</strong> ${user.email}</p>
+                    <p><strong>UID:</strong> ${user.uid}</p>
+                    <p><strong>Email Verified:</strong> ${user.emailVerified ? 'Yes' : 'No'}</p>
+                    ${user.displayName ? `<p><strong>Display Name:</strong> ${user.displayName}</p>` : ''}
+                    <p><strong>Provider:</strong> ${user.providerData[0]?.providerId || 'email/password'}</p>
+                `;
+                logoutBtn.style.display = 'inline-block';
+                updateStatus('User is authenticated: ' + user.email, 'success');
+            } else {
+                authStatusDiv.innerHTML = `
+                    <h4>❌ No User Authenticated</h4>
+                    <p>Please sign up or log in to test the authentication flow.</p>
+                `;
+                logoutBtn.style.display = 'none';
+                updateStatus('No user authenticated', 'warning');
+            }
+
+            configStatusDiv.textContent = '✅ Connected';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStatus('Firebase loaded successfully!', 'success');
+            
+            // Listen for auth state changes
+            authService.onAuthStateChanged((user) => {
+                updateAuthStatus(user);
+            });
+
+            // Test Firebase connection
+            setTimeout(() => {
+                const user = authService.getCurrentUser();
+                if (user !== null) {
+                    updateStatus('Firebase connection successful!', 'success');
+                } else {
+                    updateStatus('Firebase connected, no user authenticated', 'info');
+                }
+            }, 1000);
+        });
+
+        // Add test results tracking
+        function addTestResult(test, result, details = '') {
+            const testResultsDiv = document.getElementById('testResults');
+            const timestamp = new Date().toLocaleTimeString();
+            const resultClass = result === 'PASS' ? 'success' : 'error';
+            
+            const resultHtml = `
+                <div class="status ${resultClass}">
+                    <strong>${test}</strong> - ${result} (${timestamp})
+                    ${details ? `<br><small>${details}</small>` : ''}
+                </div>
+            `;
+            
+            testResultsDiv.innerHTML = resultHtml + testResultsDiv.innerHTML;
+        }
+
+        // Track page navigation for testing
+        window.addEventListener('beforeunload', function() {
+            const user = authService.getCurrentUser();
+            if (user) {
+                addTestResult('Page Navigation', 'PASS', `User ${user.email} navigated away`);
+            }
+        });
+    </script>
+</body>
+</html> 

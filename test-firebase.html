@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Test - WasteMaster</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #219150;
+        }
+        .test-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+        .info { color: #17a2b8; }
+    </style>
+</head>
+<body>
+    <h1>Firebase Connection Test</h1>
+    
+    <div class="test-container">
+        <h2>Authentication Test</h2>
+        <button class="test-button" onclick="testAuth()">Test Authentication</button>
+        <button class="test-button" onclick="signInAnonymously()">Sign In Anonymously</button>
+        <button class="test-button" onclick="signOut()">Sign Out</button>
+        <div id="authStatus" class="log"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>Database Test</h2>
+        <button class="test-button" onclick="testDatabaseConnection()">Test Database Connection</button>
+        <button class="test-button" onclick="testCreateRequest()">Test Create Request</button>
+        <button class="test-button" onclick="testReadRequests()">Test Read Requests</button>
+        <div id="dbStatus" class="log"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>Logs</h2>
+        <button class="test-button" onclick="clearLogs()">Clear Logs</button>
+        <div id="logs" class="log"></div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from './js/firebase-config.js';
+        import { addDoc, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { signInAnonymously as firebaseSignInAnonymously, signOut as firebaseSignOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+
+        let currentUser = null;
+
+        // Logging functions
+        function log(message, type = 'info') {
+            const logsDiv = document.getElementById('logs');
+            const timestamp = new Date().toLocaleTimeString();
+            logsDiv.textContent += `[${timestamp}] ${type.toUpperCase()}: ${message}\n`;
+            logsDiv.scrollTop = logsDiv.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        function updateAuthStatus() {
+            const authStatus = document.getElementById('authStatus');
+            if (currentUser) {
+                authStatus.innerHTML = `
+                    <div class="success">✅ Authenticated</div>
+                    <div>User ID: ${currentUser.uid}</div>
+                    <div>Email: ${currentUser.email || 'Anonymous'}</div>
+                    <div>Provider: ${currentUser.providerData[0]?.providerId || 'Anonymous'}</div>
+                `;
+            } else {
+                authStatus.innerHTML = '<div class="error">❌ Not authenticated</div>';
+            }
+        }
+
+        // Authentication tests
+        window.testAuth = function() {
+            log('Testing authentication status...');
+            updateAuthStatus();
+        };
+
+        window.signInAnonymously = async function() {
+            try {
+                log('Signing in anonymously...');
+                const result = await firebaseSignInAnonymously(auth);
+                log('Anonymous sign-in successful', 'success');
+                currentUser = result.user;
+                updateAuthStatus();
+            } catch (error) {
+                log(`Anonymous sign-in failed: ${error.message}`, 'error');
+            }
+        };
+
+        window.signOut = async function() {
+            try {
+                log('Signing out...');
+                await firebaseSignOut(auth);
+                log('Sign-out successful', 'success');
+                currentUser = null;
+                updateAuthStatus();
+            } catch (error) {
+                log(`Sign-out failed: ${error.message}`, 'error');
+            }
+        };
+
+        // Database tests
+        window.testDatabaseConnection = async function() {
+            try {
+                log('Testing database connection...');
+                const dbStatus = document.getElementById('dbStatus');
+                
+                // Try to read from a collection
+                const testQuery = query(collection(db, 'test'), where('test', '==', 'test'));
+                await getDocs(testQuery);
+                
+                log('Database connection successful', 'success');
+                dbStatus.innerHTML = '<div class="success">✅ Database connection successful</div>';
+            } catch (error) {
+                log(`Database connection failed: ${error.message}`, 'error');
+                document.getElementById('dbStatus').innerHTML = `<div class="error">❌ Database connection failed: ${error.message}</div>`;
+            }
+        };
+
+        window.testCreateRequest = async function() {
+            if (!currentUser) {
+                log('Must be authenticated to create a request', 'error');
+                return;
+            }
+
+            try {
+                log('Creating test request...');
+                const dbStatus = document.getElementById('dbStatus');
+                
+                const testRequest = {
+                    userId: currentUser.uid,
+                    userEmail: currentUser.email || 'anonymous@test.com',
+                    userName: currentUser.displayName || 'Anonymous User',
+                    type: 'Test Request',
+                    address: '123 Test Street, Test City',
+                    phone: '555-123-4567',
+                    date: new Date().toISOString().split('T')[0],
+                    time: 'Morning (8am - 12pm)',
+                    wasteDescription: 'Test waste for debugging',
+                    specialInstructions: 'This is a test request',
+                    status: 'pending',
+                    createdAt: new Date()
+                };
+
+                const docRef = await addDoc(collection(db, 'requests'), testRequest);
+                log(`Test request created successfully with ID: ${docRef.id}`, 'success');
+                dbStatus.innerHTML = `<div class="success">✅ Test request created successfully</div><div>Request ID: ${docRef.id}</div>`;
+            } catch (error) {
+                log(`Failed to create test request: ${error.message}`, 'error');
+                document.getElementById('dbStatus').innerHTML = `<div class="error">❌ Failed to create test request: ${error.message}</div>`;
+            }
+        };
+
+        window.testReadRequests = async function() {
+            if (!currentUser) {
+                log('Must be authenticated to read requests', 'error');
+                return;
+            }
+
+            try {
+                log('Reading user requests...');
+                const dbStatus = document.getElementById('dbStatus');
+                
+                const requestsQuery = query(
+                    collection(db, 'requests'),
+                    where('userId', '==', currentUser.uid)
+                );
+                const snapshot = await getDocs(requestsQuery);
+                
+                const requests = [];
+                snapshot.forEach(doc => {
+                    requests.push({ id: doc.id, ...doc.data() });
+                });
+                
+                log(`Found ${requests.length} requests for user`, 'success');
+                dbStatus.innerHTML = `
+                    <div class="success">✅ Found ${requests.length} requests</div>
+                    <div style="margin-top: 10px;">
+                        ${requests.map(req => `
+                            <div style="border: 1px solid #ddd; padding: 5px; margin: 2px 0; border-radius: 3px;">
+                                <strong>${req.type}</strong> - ${req.status}<br>
+                                <small>ID: ${req.id}</small>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } catch (error) {
+                log(`Failed to read requests: ${error.message}`, 'error');
+                document.getElementById('dbStatus').innerHTML = `<div class="error">❌ Failed to read requests: ${error.message}</div>`;
+            }
+        };
+
+        window.clearLogs = function() {
+            document.getElementById('logs').textContent = '';
+        };
+
+        // Initialize
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            log(`Auth state changed: ${user ? 'User logged in' : 'No user'}`, 'info');
+            updateAuthStatus();
+        });
+
+        log('Firebase test page loaded', 'info');
+    </script>
+</body>
+</html> 

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Signup - WasteMaster</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles/signup.css">
+    <style>
+        .debug-panel {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            width: 300px;
+            max-height: 400px;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .debug-panel h3 {
+            margin: 0 0 10px 0;
+            color: #27ae60;
+        }
+        .debug-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+        }
+        .debug-error {
+            color: #e74c3c;
+        }
+        .debug-success {
+            color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+  <div class="debug-panel">
+    <h3>Debug Log</h3>
+    <div id="debugLog"></div>
+  </div>
+
+  <div class="form-container modern-signup">
+    <h2>Create Your Account</h2>
+    <p>Sign up to start managing your waste the smart way.</p>
+    <form id="signupForm" novalidate>
+      <div class="name-fields">
+        <div class="input-wrapper">
+          <input type="text" id="firstName" placeholder="First name" required />
+          <div class="error-message" id="firstNameError"></div>
+        </div>
+        <div class="input-wrapper">
+          <input type="text" id="lastName" placeholder="Last name" required />
+          <div class="error-message" id="lastNameError"></div>
+        </div>
+      </div>
+      <div class="input-wrapper">
+        <input type="email" id="email" placeholder="Email" required />
+        <div class="error-message" id="emailError"></div>
+      </div>
+      <div class="input-wrapper">
+        <input type="password" id="password" placeholder="Password" required />
+        <div class="error-message" id="passwordError"></div>
+      </div>
+      <div class="input-wrapper">
+        <input type="password" id="confirmPassword" placeholder="Confirm Password" required />
+        <div class="error-message" id="confirmPasswordError"></div>
+      </div>
+      <div class="input-wrapper">
+        <label class="checkbox-wrapper">
+          <input type="checkbox" id="terms" required />
+          <span class="checkmark"></span>
+          I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </label>
+        <div class="error-message" id="termsError"></div>
+      </div>
+      <button type="submit" class="cta-btn" id="submitBtn">Sign Up</button>
+    </form>
+    <div class="or-separator"><span>or</span></div>
+    <button type="button" class="google-btn" id="googleBtn">
+      <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo" style="height:20px;vertical-align:middle;margin-right:8px;">
+      Sign up with Google
+    </button>
+    <div class="signup-footer">
+      <span>Already have an account? <a href="./login.html">Log in</a></span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth, db } from './js/firebase-config.js';
+    import { createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+    import { setDoc, doc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+    // Debug logging function
+    function debugLog(message, type = 'info') {
+      const debugLog = document.getElementById('debugLog');
+      const timestamp = new Date().toLocaleTimeString();
+      const entry = document.createElement('div');
+      entry.className = `debug-entry debug-${type}`;
+      entry.textContent = `[${timestamp}] ${message}`;
+      debugLog.appendChild(entry);
+      debugLog.scrollTop = debugLog.scrollHeight;
+      console.log(`[DEBUG] ${message}`);
+    }
+
+    // Initialize debug logging
+    debugLog('Debug signup page loaded', 'success');
+
+    // Test Firebase connection
+    try {
+      debugLog('Testing Firebase connection...', 'info');
+      debugLog(`Auth initialized: ${!!auth}`, 'info');
+      debugLog(`Firestore initialized: ${!!db}`, 'info');
+      debugLog('Firebase connection successful', 'success');
+    } catch (error) {
+      debugLog(`Firebase connection failed: ${error.message}`, 'error');
+    }
+
+    // Clear all error messages
+    function clearErrors() {
+      const errorElements = [
+        'firstNameError', 'lastNameError', 'emailError', 
+        'passwordError', 'confirmPasswordError', 'termsError'
+      ];
+      errorElements.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.textContent = '';
+        }
+      });
+      debugLog('Cleared all error messages', 'info');
+    }
+
+    // Show error message
+    function showError(elementId, message) {
+      const element = document.getElementById(elementId);
+      if (element) {
+        element.textContent = message;
+        debugLog(`Error shown: ${elementId} - ${message}`, 'error');
+      } else {
+        debugLog(`Error element not found: ${elementId}`, 'error');
+      }
+    }
+
+    // Validate form inputs
+    function validateForm() {
+      debugLog('Starting form validation', 'info');
+      clearErrors();
+      let isValid = true;
+
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const terms = document.getElementById('terms').checked;
+
+      debugLog(`Form data - First: ${firstName}, Last: ${lastName}, Email: ${email}, Terms: ${terms}`, 'info');
+
+      // First name validation
+      if (!firstName) {
+        showError('firstNameError', 'First name is required');
+        isValid = false;
+      } else if (firstName.length < 2) {
+        showError('firstNameError', 'First name must be at least 2 characters');
+        isValid = false;
+      }
+
+      // Last name validation
+      if (!lastName) {
+        showError('lastNameError', 'Last name is required');
+        isValid = false;
+      } else if (lastName.length < 2) {
+        showError('lastNameError', 'Last name must be at least 2 characters');
+        isValid = false;
+      }
+
+      // Email validation
+      if (!email) {
+        showError('emailError', 'Email is required');
+        isValid = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError('emailError', 'Please enter a valid email address');
+        isValid = false;
+      }
+
+      // Password validation
+      if (!password) {
+        showError('passwordError', 'Password is required');
+        isValid = false;
+      } else if (password.length < 6) {
+        showError('passwordError', 'Password must be at least 6 characters');
+        isValid = false;
+      }
+
+      // Confirm password validation
+      if (!confirmPassword) {
+        showError('confirmPasswordError', 'Please confirm your password');
+        isValid = false;
+      } else if (password !== confirmPassword) {
+        showError('confirmPasswordError', 'Passwords do not match');
+        isValid = false;
+      }
+
+      // Terms validation
+      if (!terms) {
+        showError('termsError', 'You must agree to the terms and conditions');
+        isValid = false;
+      }
+
+      debugLog(`Form validation result: ${isValid ? 'PASSED' : 'FAILED'}`, isValid ? 'success' : 'error');
+      return isValid;
+    }
+
+    // Handle form submission
+    async function handleSignup(event) {
+      event.preventDefault();
+      debugLog('Form submission started', 'info');
+
+      if (!validateForm()) {
+        debugLog('Form validation failed, stopping submission', 'error');
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      const originalText = submitBtn.textContent;
+      
+      try {
+        // Disable button and show loading state
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Creating Account...';
+        debugLog('Button disabled and loading state set', 'info');
+        
+        // Get form data
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName = document.getElementById('lastName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        debugLog(`Creating user with email: ${email}`, 'info');
+
+        // Create user account
+        debugLog('Calling createUserWithEmailAndPassword...', 'info');
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+        
+        debugLog(`User created successfully: ${user.uid}`, 'success');
+
+        // Send email verification
+        debugLog('Sending email verification...', 'info');
+        await sendEmailVerification(user);
+        debugLog('Email verification sent', 'success');
+
+        // Create user profile in Firestore
+        const userData = {
+          email: email,
+          firstName: firstName,
+          lastName: lastName,
+          createdAt: new Date(),
+          emailVerified: false,
+          uid: user.uid
+        };
+
+        debugLog('Creating user profile in Firestore...', 'info');
+        await setDoc(doc(db, 'users', user.uid), userData);
+        debugLog('User profile created in Firestore', 'success');
+
+        // Store user data for verification page
+        sessionStorage.setItem('pendingVerification', JSON.stringify({
+          email: email,
+          firstName: firstName,
+          lastName: lastName
+        }));
+        debugLog('User data stored in sessionStorage', 'info');
+
+        // Show success message
+        alert('Account created successfully! Please check your email for verification.');
+        debugLog('Success alert shown', 'success');
+        
+        // Redirect to email verification page
+        debugLog('Redirecting to email verification page...', 'info');
+        window.location.href = './email-verification.html';
+
+      } catch (error) {
+        debugLog(`Signup error: ${error.code} - ${error.message}`, 'error');
+        
+        // Handle specific Firebase errors
+        let errorMessage = 'An error occurred during signup. Please try again.';
+        
+        switch (error.code) {
+          case 'auth/email-already-in-use':
+            errorMessage = 'An account with this email already exists.';
+            showError('emailError', errorMessage);
+            break;
+          case 'auth/invalid-email':
+            errorMessage = 'Please enter a valid email address.';
+            showError('emailError', errorMessage);
+            break;
+          case 'auth/weak-password':
+            errorMessage = 'Password should be at least 6 characters long.';
+            showError('passwordError', errorMessage);
+            break;
+          case 'auth/network-request-failed':
+            errorMessage = 'Network error. Please check your internet connection.';
+            alert(errorMessage);
+            break;
+          default:
+            alert(errorMessage);
+        }
+        
+        debugLog(`Error handled: ${errorMessage}`, 'error');
+      } finally {
+        // Re-enable button
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+        debugLog('Button re-enabled', 'info');
+      }
+    }
+
+    // Handle Google signup
+    async function handleGoogleSignup() {
+      debugLog('Google signup started', 'info');
+      const googleBtn = document.getElementById('googleBtn');
+      const originalHTML = googleBtn.innerHTML;
+      
+      try {
+        googleBtn.disabled = true;
+        googleBtn.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo" style="height:20px;vertical-align:middle;margin-right:8px;"> Signing in...';
+        
+        const provider = new GoogleAuthProvider();
+        debugLog('Google provider created', 'info');
+        
+        const userCredential = await signInWithPopup(auth, provider);
+        const user = userCredential.user;
+        
+        debugLog(`Google signup successful: ${user.uid}`, 'success');
+
+        // Create user profile in Firestore
+        const userData = {
+          email: user.email,
+          firstName: user.displayName?.split(' ')[0] || '',
+          lastName: user.displayName?.split(' ').slice(1).join(' ') || '',
+          createdAt: new Date(),
+          photoURL: user.photoURL,
+          emailVerified: true,
+          uid: user.uid
+        };
+
+        debugLog('Creating Google user profile in Firestore...', 'info');
+        await setDoc(doc(db, 'users', user.uid), userData, { merge: true });
+        debugLog('Google user profile created', 'success');
+
+        // Redirect to dashboard
+        debugLog('Redirecting to dashboard...', 'info');
+        window.location.href = './dashboard.html';
+        
+      } catch (error) {
+        debugLog(`Google signup error: ${error.code} - ${error.message}`, 'error');
+        
+        if (error.code === 'auth/popup-closed-by-user') {
+          alert('Signup was cancelled. Please try again.');
+        } else {
+          alert('Google signup failed: ' + error.message);
+        }
+      } finally {
+        googleBtn.disabled = false;
+        googleBtn.innerHTML = originalHTML;
+        debugLog('Google button re-enabled', 'info');
+      }
+    }
+
+    // Add event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+      debugLog('DOM loaded, setting up event listeners', 'info');
+      
+      const signupForm = document.getElementById('signupForm');
+      const googleBtn = document.getElementById('googleBtn');
+
+      if (signupForm) {
+        signupForm.addEventListener('submit', handleSignup);
+        debugLog('Signup form event listener added', 'success');
+      } else {
+        debugLog('Signup form not found', 'error');
+      }
+
+      if (googleBtn) {
+        googleBtn.addEventListener('click', handleGoogleSignup);
+        debugLog('Google button event listener added', 'success');
+      } else {
+        debugLog('Google button not found', 'error');
+      }
+    });
+
+    // Also add event listeners immediately in case DOM is already loaded
+    const signupForm = document.getElementById('signupForm');
+    const googleBtn = document.getElementById('googleBtn');
+
+    if (signupForm) {
+      signupForm.addEventListener('submit', handleSignup);
+      debugLog('Signup form event listener added (immediate)', 'success');
+    }
+
+    if (googleBtn) {
+      googleBtn.addEventListener('click', handleGoogleSignup);
+      debugLog('Google button event listener added (immediate)', 'success');
+    }
+
+    debugLog('Script initialization complete', 'success');
+  </script>
+</body>
+</html> 

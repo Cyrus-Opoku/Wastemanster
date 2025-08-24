@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WasteMaster - Email Verification</title>
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles/signup.css">
+</head>
+<body>
+    <div class="form-container modern-signup">
+        <div class="verification-content">
+            <div class="verification-icon">📧</div>
+            <h2>Verify Your Email</h2>
+            <p>We've sent a verification link to <strong id="userEmail">your email</strong></p>
+            <p class="verification-instructions">
+                Please check your email and click the verification link to activate your account.
+            </p>
+            
+            <div class="verification-actions">
+                <button class="cta-btn" id="checkVerificationBtn">I've Verified My Email</button>
+                <button class="resend-btn" id="resendBtn">Resend Verification Email</button>
+            </div>
+            
+            <div class="verification-footer">
+                <p>Didn't receive the email? Check your spam folder or try resending.</p>
+                <a href="./login.html" class="back-to-login">Back to Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth, db } from './js/firebase-config.js';
+        import { sendEmailVerification, onAuthStateChanged, reload } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { doc, updateDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        const userEmailElement = document.getElementById('userEmail');
+        const checkVerificationBtn = document.getElementById('checkVerificationBtn');
+        const resendBtn = document.getElementById('resendBtn');
+
+        // Load user email from sessionStorage
+        const pendingVerification = JSON.parse(sessionStorage.getItem('pendingVerification') || '{}');
+        if (pendingVerification.email) {
+            userEmailElement.textContent = pendingVerification.email;
+        }
+
+        // Check if user is authenticated
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                // User not authenticated, redirect to login
+                window.location.href = './login.html';
+                return;
+            }
+
+            // Check if email is already verified
+            if (user.emailVerified) {
+                // Update Firestore and redirect to dashboard
+                updateUserVerificationStatus(user.uid, true);
+                window.location.href = './dashboard.html';
+            }
+        });
+
+        async function updateUserVerificationStatus(userId, verified) {
+            try {
+                await updateDoc(doc(db, 'users', userId), {
+                    emailVerified: verified,
+                    verifiedAt: verified ? new Date() : null
+                });
+            } catch (error) {
+                console.error('Error updating verification status:', error);
+            }
+        }
+
+        checkVerificationBtn.addEventListener('click', async function() {
+            checkVerificationBtn.disabled = true;
+            checkVerificationBtn.textContent = 'Checking...';
+            
+            try {
+                // Reload user to get latest verification status
+                await reload(auth.currentUser);
+                const user = auth.currentUser;
+                
+                if (user.emailVerified) {
+                    // Update Firestore and redirect
+                    await updateUserVerificationStatus(user.uid, true);
+                    sessionStorage.removeItem('pendingVerification');
+                    window.location.href = './dashboard.html';
+                } else {
+                    alert('Email not verified yet. Please check your email and click the verification link.');
+                }
+            } catch (error) {
+                console.error('Error checking verification:', error);
+                alert('Error checking verification status. Please try again.');
+            }
+            
+            checkVerificationBtn.disabled = false;
+            checkVerificationBtn.textContent = 'I\'ve Verified My Email';
+        });
+
+        resendBtn.addEventListener('click', async function() {
+            resendBtn.disabled = true;
+            resendBtn.textContent = 'Sending...';
+            
+            try {
+                await sendEmailVerification(auth.currentUser);
+                alert('Verification email sent! Please check your inbox.');
+            } catch (error) {
+                console.error('Error sending verification email:', error);
+                alert('Error sending verification email. Please try again.');
+            }
+            
+            resendBtn.disabled = false;
+            resendBtn.textContent = 'Resend Verification Email';
+        });
+    </script>
+
+    <style>
+        .verification-content {
+            text-align: center;
+            padding: 1rem 0;
+        }
+        
+        .verification-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .verification-instructions {
+            color: #666;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+        
+        .verification-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .resend-btn {
+            background: transparent;
+            color: #27ae60;
+            border: 2px solid #27ae60;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.8em 2em;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        
+        .resend-btn:hover {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .resend-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .verification-footer {
+            border-top: 1px solid #e0e0e0;
+            padding-top: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .verification-footer p {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+        
+        .back-to-login {
+            color: #27ae60;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.18s;
+        }
+        
+        .back-to-login:hover {
+            color: #219150;
+            text-decoration: underline;
+        }
+    </style>
+</body>
+</html> 

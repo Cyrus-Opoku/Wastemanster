@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WasteMaster Settings</title>
+    <link rel="stylesheet" href="./styles/dashboard.css">
+    <link rel="stylesheet" href="./styles/responsive.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="./images/icons8-home-50.png" alt="Waste Master Logo" class="logo">
+                <h2>WasteMaster</h2>
+                <span class="sidebar-sub">Eco-Friendly Solutions</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">🏠</span> Dashboard</a></li>
+                    <li><a href="requests.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">📦</span> Requests</a></li>
+                    <li><a href="payment.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">💳</span> Payment Info</a></li>
+                    <li class="active"><a href="settings.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">⚙️</span> Settings</a></li>
+                    <li><a href="index.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">🏠</span> Back to Home</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="sidebar-slogan">🌱 Making waste management sustainable</span>
+            </div>
+        </aside>
+        <div class="main-content">
+            <div class="top-bar">
+                <span class="greeting" id="userGreeting">Loading...</span>
+                <form class="search-bar" onsubmit="return false;">
+                    <input type="text" placeholder="Search..." aria-label="Search">
+                </form>
+                <div class="right-icons">
+                    <button class="notification-btn" aria-label="Notifications">
+                        <span class="notification-icon">🔔</span>
+                        <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                    </button>
+                    <div class="profile-avatar" id="userProfile">
+                        <div id="userAvatar" class="user-avatar">
+                            <img id="userPhoto" src="./images/chat_lady.png" alt="User Avatar" style="display: none;">
+                            <div id="userInitials" class="user-initials" style="display: none;"></div>
+                        </div>
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <div class="profile-info">
+                                <span id="userName">Loading...</span>
+                                <span id="userEmail">loading@email.com</span>
+                            </div>
+                            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <header class="dashboard-header">
+                <h1>Settings</h1>
+                <p class="dashboard-desc">Manage your account, preferences, and notifications.</p>
+            </header>
+            <section class="settings-section">
+                <h2><span class="activity-icon">👤</span> Profile Information</h2>
+                <form class="settings-form profile-form" id="profileForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="firstName" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="lastName" value="">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="userEmail" value="" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="phoneNumber" value="">
+                    </div>
+                    <button type="submit" class="action-btn primary"><span class="icon">💾</span> Save Changes</button>
+                </form>
+            </section>
+            <section class="settings-section">
+                <h2><span class="activity-icon">📍</span> Service Address</h2>
+                <form class="settings-form address-form" id="addressForm">
+                    <div class="form-group">
+                        <label>Street Address</label>
+                        <input type="text" id="streetAddress" value="">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="city" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>Region</label>
+                            <select id="region">
+                                <option value="Ahafo">Ahafo</option>
+                                <option value="Ashanti">Ashanti</option>
+                                <option value="Bono">Bono</option>
+                                <option value="Bono East">Bono East</option>
+                                <option value="Central">Central</option>
+                                <option value="Eastern">Eastern</option>
+                                <option value="Greater Accra">Greater Accra</option>
+                                <option value="North East">North East</option>
+                                <option value="Northern">Northern</option>
+                                <option value="Oti">Oti</option>
+                                <option value="Savannah">Savannah</option>
+                                <option value="Upper East">Upper East</option>
+                                <option value="Upper West">Upper West</option>
+                                <option value="Volta">Volta</option>
+                                <option value="Western">Western</option>
+                                <option value="Western North">Western North</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Postal Code</label>
+                        <input type="text" id="postalCode" value="">
+                    </div>
+                    <button type="submit" class="action-btn primary"><span class="icon">💾</span> Save Address</button>
+                </form>
+            </section>
+            <section class="settings-section">
+                <h2><span class="activity-icon">🔔</span> Notification Preferences</h2>
+                <form class="settings-form notification-form" id="notificationForm">
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="emailNotifications" checked>
+                            Email Notifications
+                        </label>
+                        <small>Receive updates about your pickup requests and payments</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="smsNotifications">
+                            SMS Notifications
+                        </label>
+                        <small>Get text messages for urgent updates</small>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="marketingEmails">
+                            Marketing Emails
+                        </label>
+                        <small>Receive updates about new services and promotions</small>
+                    </div>
+                    <button type="submit" class="action-btn primary"><span class="icon">💾</span> Save Preferences</button>
+                </form>
+            </section>
+            <section class="settings-section">
+                <h2><span class="activity-icon">🔒</span> Security</h2>
+                <form class="settings-form security-form" id="securityForm">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" id="currentPassword" placeholder="Enter current password">
+                    </div>
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" id="newPassword" placeholder="Enter new password">
+                    </div>
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                    </div>
+                    <button type="submit" class="action-btn primary"><span class="icon">🔒</span> Change Password</button>
+                </form>
+            </section>
+        </div>
+    </div>
+
+    <script type="module">
+        import { authService } from './js/auth-service.js';
+        import { databaseService } from './js/database-service.js';
+        import { notificationService } from './js/notification-service.js';
+
+        let currentUser = null;
+
+        // Initialize the page
+        async function initializePage() {
+            try {
+                // Wait for auth service to be ready
+                await new Promise(resolve => {
+                    if (authService.isAuthenticated()) {
+                        resolve();
+                    } else {
+                        authService.onAuthStateChanged(resolve);
+                    }
+                });
+
+                currentUser = authService.getCurrentUser();
+                if (!currentUser) {
+                    window.location.href = './login.html';
+                    return;
+                }
+
+                // Load user profile and setup UI
+                await loadUserProfile();
+                setupProfileDropdown();
+                setupFormHandlers();
+                
+                // Update notification badge
+                updateNotificationBadge();
+            } catch (error) {
+                console.error('Error initializing page:', error);
+                notificationService.error('Error loading page data');
+            }
+        }
+
+        // Load user profile
+        async function loadUserProfile() {
+            try {
+                const profile = await authService.getUserProfile(currentUser.uid);
+                if (profile) {
+                    // Update greeting
+                    const greeting = document.getElementById('userGreeting');
+                    const firstName = profile.firstName || profile.email?.split('@')[0] || 'User';
+                    greeting.textContent = `Hello, ${firstName} 👋`;
+
+                    // Update profile form
+                    document.getElementById('firstName').value = profile.firstName || '';
+                    document.getElementById('lastName').value = profile.lastName || '';
+                    document.getElementById('userEmail').value = profile.email || currentUser.email || '';
+                    document.getElementById('phoneNumber').value = profile.phoneNumber || '';
+
+                    // Update address form
+                    document.getElementById('streetAddress').value = profile.streetAddress || '';
+                    document.getElementById('city').value = profile.city || '';
+                    document.getElementById('region').value = profile.region || '';
+                    document.getElementById('postalCode').value = profile.postalCode || '';
+
+                    // Update notification preferences
+                    document.getElementById('emailNotifications').checked = profile.emailNotifications !== false;
+                    document.getElementById('smsNotifications').checked = profile.smsNotifications === true;
+                    document.getElementById('marketingEmails').checked = profile.marketingEmails === true;
+
+                    // Update profile dropdown
+                    document.getElementById('userName').textContent = `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'User';
+                    document.getElementById('userEmail').textContent = profile.email || currentUser.email || '';
+
+                    // Update avatar
+                    updateUserAvatar(profile);
+                } else {
+                    // No profile found, use basic user info
+                    const greeting = document.getElementById('userGreeting');
+                    const firstName = currentUser.displayName?.split(' ')[0] || currentUser.email?.split('@')[0] || 'User';
+                    greeting.textContent = `Hello, ${firstName} 👋`;
+
+                    // Update profile dropdown with basic info
+                    document.getElementById('userName').textContent = currentUser.displayName || 'User';
+                    document.getElementById('userEmail').textContent = currentUser.email || '';
+
+                    // Update avatar with basic info
+                    updateUserAvatar(null, currentUser);
+                }
+            } catch (error) {
+                console.error('Error loading user profile:', error);
+                // Fallback to basic user info
+                const greeting = document.getElementById('userGreeting');
+                const firstName = currentUser.displayName?.split(' ')[0] || currentUser.email?.split('@')[0] || 'User';
+                greeting.textContent = `Hello, ${firstName} 👋`;
+
+                // Update profile dropdown with basic info
+                document.getElementById('userName').textContent = currentUser.displayName || 'User';
+                document.getElementById('userEmail').textContent = currentUser.email || '';
+
+                // Update avatar with basic info
+                updateUserAvatar(null, currentUser);
+            }
+        }
+
+        // Update user avatar
+        function updateUserAvatar(profile, user = null) {
+            const userPhoto = document.getElementById('userPhoto');
+            const userInitials = document.getElementById('userInitials');
+            
+            if (profile && profile.photoURL) {
+                userPhoto.src = profile.photoURL;
+                userPhoto.style.display = 'block';
+                userInitials.style.display = 'none';
+            } else if (user && user.photoURL) {
+                userPhoto.src = user.photoURL;
+                userPhoto.style.display = 'block';
+                userInitials.style.display = 'none';
+            } else {
+                // Generate avatar with initials
+                const firstName = profile?.firstName || user?.displayName?.split(' ')[0] || '';
+                const lastName = profile?.lastName || user?.displayName?.slice(1).join(' ') || '';
+                const initials = generateInitials(firstName, lastName);
+                
+                if (initials) {
+                    userInitials.textContent = initials;
+                    userInitials.style.backgroundColor = generateAvatarColor(firstName + lastName);
+                    userInitials.style.display = 'flex';
+                    userPhoto.style.display = 'none';
+                } else {
+                    // Fallback to default image
+                    userPhoto.src = './images/chat_lady.png';
+                    userPhoto.style.display = 'block';
+                    userInitials.style.display = 'none';
+                }
+            }
+        }
+
+        // Generate avatar initials from name
+        function generateInitials(firstName, lastName) {
+            const first = firstName ? firstName.charAt(0).toUpperCase() : '';
+            const last = lastName ? lastName.charAt(0).toUpperCase() : '';
+            return first + last;
+        }
+
+        // Generate avatar background color based on name
+        function generateAvatarColor(name) {
+            const colors = [
+                '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
+                '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9'
+            ];
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return colors[Math.abs(hash) % colors.length];
+        }
+
+        // Update notification badge
+        function updateNotificationBadge() {
+            const notificationBadge = document.getElementById('notificationBadge');
+            // For now, set to 0, but this could be updated with real notification data
+            notificationBadge.textContent = '0';
+            notificationBadge.style.display = 'none'; // Hide if no notifications
+        }
+
+        // Setup profile dropdown
+        function setupProfileDropdown() {
+            const profileAvatar = document.getElementById('userProfile');
+            const profileDropdown = document.getElementById('profileDropdown');
+
+            profileAvatar.addEventListener('click', () => {
+                profileDropdown.classList.toggle('show');
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!profileAvatar.contains(e.target)) {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+        }
+
+        // Setup form handlers
+        function setupFormHandlers() {
+            // Profile form
+            document.getElementById('profileForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await saveProfile();
+            });
+
+            // Address form
+            document.getElementById('addressForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await saveAddress();
+            });
+
+            // Notification form
+            document.getElementById('notificationForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await saveNotificationPreferences();
+            });
+
+            // Security form
+            document.getElementById('securityForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await changePassword();
+            });
+        }
+
+        // Save profile
+        async function saveProfile() {
+            try {
+                const profileData = {
+                    firstName: document.getElementById('firstName').value.trim(),
+                    lastName: document.getElementById('lastName').value.trim(),
+                    phoneNumber: document.getElementById('phoneNumber').value.trim()
+                };
+
+                await databaseService.updateUserProfile(currentUser.uid, profileData);
+                notificationService.success('Profile updated successfully!');
+                
+                // Reload profile to update UI
+                await loadUserProfile();
+            } catch (error) {
+                console.error('Error saving profile:', error);
+                notificationService.error('Error saving profile');
+            }
+        }
+
+        // Save address
+        async function saveAddress() {
+            try {
+                const addressData = {
+                    streetAddress: document.getElementById('streetAddress').value.trim(),
+                    city: document.getElementById('city').value.trim(),
+                    region: document.getElementById('region').value,
+                    postalCode: document.getElementById('postalCode').value.trim()
+                };
+
+                await databaseService.updateUserProfile(currentUser.uid, addressData);
+                notificationService.success('Address updated successfully!');
+            } catch (error) {
+                console.error('Error saving address:', error);
+                notificationService.error('Error saving address');
+            }
+        }
+
+        // Save notification preferences
+        async function saveNotificationPreferences() {
+            try {
+                const notificationData = {
+                    emailNotifications: document.getElementById('emailNotifications').checked,
+                    smsNotifications: document.getElementById('smsNotifications').checked,
+                    marketingEmails: document.getElementById('marketingEmails').checked
+                };
+
+                await databaseService.updateUserProfile(currentUser.uid, notificationData);
+                notificationService.success('Notification preferences updated!');
+            } catch (error) {
+                console.error('Error saving notification preferences:', error);
+                notificationService.error('Error saving notification preferences');
+            }
+        }
+
+        // Change password
+        async function changePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                notificationService.error('New passwords do not match');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                notificationService.error('Password must be at least 6 characters long');
+                return;
+            }
+
+            try {
+                // Note: This would require additional Firebase Auth methods
+                // For now, just show a success message
+                notificationService.success('Password change functionality coming soon!');
+                
+                // Clear the form
+                document.getElementById('securityForm').reset();
+            } catch (error) {
+                console.error('Error changing password:', error);
+                notificationService.error('Error changing password');
+            }
+        }
+
+        // Logout function
+        window.logout = async function() {
+            try {
+                await authService.signOut();
+                window.location.href = './login.html';
+            } catch (error) {
+                console.error('Error signing out:', error);
+                notificationService.error('Error signing out');
+            }
+        };
+
+        // Initialize the page when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+    <script src="./js/mobile-nav.js"></script>
+</body>
+</html> 

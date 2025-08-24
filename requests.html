@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WasteMaster Requests</title>
+    <link rel="stylesheet" href="./styles/dashboard.css">
+    <link rel="stylesheet" href="./styles/responsive.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Debug indicator -->
+        <div class="debug-indicator">Debug: Ctrl+Shift+D</div>
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="./images/icons8-home-50.png" alt="Waste Master Logo" class="logo">
+                <h2>WasteMaster</h2>
+                <span class="sidebar-sub">Eco-Friendly Solutions</span>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="dashboard.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">🏠</span> Dashboard</a></li>
+                    <li class="active"><a href="requests.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">📦</span> Requests</a></li>
+                    <li><a href="payment.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">💳</span> Payment Info</a></li>
+                    <li><a href="settings.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">⚙️</span> Settings</a></li>
+                    <li><a href="index.html" style="display:flex;align-items:center;text-decoration:none;color:inherit;"><span class="icon">🏠</span> Back to Home</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="sidebar-slogan">🌱 Making waste management sustainable</span>
+            </div>
+        </aside>
+        <div class="main-content">
+            <div class="top-bar">
+                <span class="greeting" id="userGreeting">Loading...</span>
+                <form class="search-bar" onsubmit="return false;">
+                    <input type="text" placeholder="Search..." aria-label="Search">
+                </form>
+                <div class="right-icons">
+                    <button class="notification-btn" aria-label="Notifications">
+                        <span class="notification-icon">🔔</span>
+                        <span class="notification-badge" id="notificationBadge" style="display: none;">0</span>
+                    </button>
+                    <div class="profile-avatar" id="userProfile">
+                        <div id="userAvatar" class="user-avatar">
+                            <img id="userPhoto" src="./images/chat_lady.png" alt="User Avatar" style="display: none;">
+                            <div id="userInitials" class="user-initials" style="display: none;"></div>
+                        </div>
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <div class="profile-info">
+                                <span id="userName">Loading...</span>
+                                <span id="userEmail">loading@email.com</span>
+                            </div>
+                            <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <header class="dashboard-header">
+                <h1>WasteMaster Dashboard</h1>
+                <p class="dashboard-desc">Sustainable waste management made simple</p>
+            </header>
+            <section class="welcome-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div>
+                        <h2>Collection Requests</h2>
+                        <p>Schedule pickups, track requests, and manage your waste collection efficiently.</p>
+                    </div>
+                    <button class="welcome-btn" id="openRequestModal">+ New Request</button>
+                </div>
+            </section>
+            <section class="dashboard-stats">
+                <div class="stat-card">
+                    <div class="stat-title">Upcoming Pickups <span class="stat-icon">📅</span></div>
+                    <div class="stat-value" id="upcomingPickupsCount">0</div>
+                    <div class="stat-trend">Scheduled this week</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Pending Requests <span class="stat-icon">⏰</span></div>
+                    <div class="stat-value" id="pendingRequestsCount">0</div>
+                    <div class="stat-trend">Awaiting confirmation</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-title">Completed <span class="stat-icon">✔️</span></div>
+                    <div class="stat-value" id="completedRequestsCount">0</div>
+                    <div class="stat-trend">This month</div>
+                </div>
+            </section>
+            <section class="dashboard-actions-activity" style="flex-direction: column; gap: 2.5rem;">
+                <div class="quick-actions" style="margin-bottom: 0;">
+                    <h2><span class="plus-icon">＋</span> Quick Request Types</h2>
+                    <div class="quick-request-types">
+                        <button class="quick-request-btn" aria-label="Regular Pickup">
+                            <span class="stat-icon">♻️</span>
+                            <span class="quick-request-title">Regular Pickup</span>
+                            <span class="quick-request-desc">Weekly collection</span>
+                        </button>
+                        <button class="quick-request-btn" aria-label="Bulk Items">
+                            <span class="stat-icon">📦</span>
+                            <span class="quick-request-title">Bulk Items</span>
+                            <span class="quick-request-desc">Large furniture</span>
+                        </button>
+                        <button class="quick-request-btn" aria-label="Special Waste">
+                            <span class="stat-icon">🗑️</span>
+                            <span class="quick-request-title">Special Waste</span>
+                            <span class="quick-request-desc">Electronics, hazardous</span>
+                        </button>
+                        <button class="quick-request-btn" aria-label="Emergency">
+                            <span class="stat-icon">📅</span>
+                            <span class="quick-request-title">Emergency</span>
+                            <span class="quick-request-desc">Urgent removal</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="recent-activity">
+                    <h2><span class="activity-icon">🕒</span> Request History
+                      <select id="requestFilter" class="action-btn" style="margin-left:1.5rem; font-size:1rem; padding:0.3rem 1.2rem;">
+                        <option value="all">All</option>
+                        <option value="scheduled">Scheduled</option>
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                      </select>
+                    </h2>
+                    <div class="activity-list" id="activityList">
+                        <!-- Real-time activity will be rendered here -->
+                        <div style="color:#888; text-align: center; padding: 2rem;">Loading your requests...</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <div id="requestModal" class="modal-overlay" style="display:none;">
+        <div class="modal-content">
+            <button class="modal-close" id="closeRequestModal" aria-label="Close">&times;</button>
+            <h2 class="modal-title">Create New Waste Collection Request</h2>
+            <form class="request-form" id="pickupRequestForm">
+                <div class="form-section">
+                    <label class="form-label">Request Type *</label>
+                    <div class="modal-request-types">
+                        <button type="button" class="modal-request-btn" id="typeRegular"><span class="stat-icon">♻️</span> Regular Pickup<br><span class="modal-desc">Weekly collection - organic waste and compostables</span></button>
+                        <button type="button" class="modal-request-btn" id="typeBulk"><span class="stat-icon">📦</span> Bulk Items<br><span class="modal-desc">Large furniture and appliances</span></button>
+                        <button type="button" class="modal-request-btn" id="typeSpecial"><span class="stat-icon">🗑️</span> Special Waste<br><span class="modal-desc">Electronics and hazardous materials</span></button>
+                        <button type="button" class="modal-request-btn" id="typeEmergency"><span class="stat-icon">⚠️</span> Emergency<br><span class="modal-desc">Urgent removal required</span></button>
+                    </div>
+                    <input type="hidden" id="requestType" required>
+                    <div id="typeError" style="color:#e74c3c;font-size:0.95em;margin-top:0.3em;display:none;"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Pickup Address *</label>
+                        <textarea class="form-input" id="pickupAddress" placeholder="Enter your full address including apartment/unit number" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contact Phone *</label>
+                        <input class="form-input" id="contactPhone" type="tel" placeholder="(555) 123-4567" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Preferred Date *</label>
+                        <input class="form-input" id="pickupDate" type="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Preferred Time Slot *</label>
+                        <select class="form-input" id="pickupTime" required>
+                            <option value="">Select your preferred time</option>
+                            <option>Morning (8am - 12pm)</option>
+                            <option>Afternoon (12pm - 4pm)</option>
+                            <option>Evening (4pm - 8pm)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Waste Description</label>
+                    <textarea class="form-input" id="wasteDescription" placeholder="Describe the items you need collected (optional)"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Special Instructions</label>
+                    <textarea class="form-input" id="specialInstructions" placeholder="Any special instructions for the collection team (optional)"></textarea>
+                </div>
+                <div id="pickupRequestMsg" style="color:green; margin-bottom:10px; display:none;"></div>
+                <div class="form-actions">
+                    <button type="button" class="action-btn" id="cancelRequestModal">Cancel</button>
+                    <button type="button" class="action-btn" onclick="window.testRequestSubmission()" style="background:#17a2b8;">Test Submit</button>
+                    <button type="submit" class="action-btn primary">Submit Request</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <section id="myRequestsSection" style="max-width:800px;margin:2rem auto 0 auto;">
+      <h2>My Pickup Requests</h2>
+      <div id="myRequestsList" style="display:flex;flex-direction:column;gap:1.2rem;"></div>
+    </section>
+    
+    <!-- Debug Panel (only visible in development) -->
+    <div id="debugPanel" style="position:fixed;bottom:20px;right:20px;background:#333;color:#fff;padding:1rem;border-radius:8px;font-size:0.8rem;max-width:300px;display:none;z-index:1000;">
+      <h4 style="margin:0 0 0.5rem 0;">Debug Info</h4>
+      <div id="debugInfo"></div>
+      <button onclick="testRequestSubmission()" style="background:#27ae60;border:none;color:#fff;padding:0.3rem 0.6rem;border-radius:4px;margin:0.3rem 0.3rem 0 0;cursor:pointer;">Test Submit</button>
+      <button onclick="document.getElementById('debugPanel').style.display='none'" style="background:#666;border:none;color:#fff;padding:0.3rem 0.6rem;border-radius:4px;margin-top:0.5rem;cursor:pointer;">Close</button>
+    </div>
+    <script type="module">
+    import { auth, db } from './js/firebase-config.js';
+    import { addDoc, collection, serverTimestamp, query, where, orderBy, getDocs, onSnapshot, doc, updateDoc, getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+    import { onAuthStateChanged, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+    import { authService } from './js/auth-service.js';
+    import { databaseService, testFirebaseConnection } from './js/database-service.js';
+
+    // Modal open/close logic
+    document.getElementById('openRequestModal').onclick = function() {
+        document.getElementById('requestModal').style.display = 'flex';
+    };
+    document.getElementById('closeRequestModal').onclick = function() {
+        document.getElementById('requestModal').style.display = 'none';
+    };
+    document.getElementById('cancelRequestModal').onclick = function() {
+        document.getElementById('requestModal').style.display = 'none';
+    };
+
+    // Request type selection logic
+    const typeButtons = [
+      {id: 'typeRegular', value: 'Regular Pickup'},
+      {id: 'typeBulk', value: 'Bulk Items'},
+      {id: 'typeSpecial', value: 'Special Waste'},
+      {id: 'typeEmergency', value: 'Emergency'}
+    ];
+    typeButtons.forEach(btn => {
+      document.getElementById(btn.id).onclick = function() {
+        document.getElementById('requestType').value = btn.value;
+        document.getElementById('typeError').style.display = 'none';
+        typeButtons.forEach(b => document.getElementById(b.id).classList.remove('selected'));
+        this.classList.add('selected');
+      };
+    });
+
+    // Form submission logic
+    const pickupRequestForm = document.getElementById('pickupRequestForm');
+    const pickupRequestMsg = document.getElementById('pickupRequestMsg');
+    let currentUser = null;
+    let unsubscribeRequests = null;
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Page loaded, checking authentication...'); // Debug log
+        
+        // For testing: Auto-sign in anonymously if no user
+        if (!auth.currentUser) {
+            console.log('No user found, attempting anonymous sign-in for testing...');
+            signInAnonymously(auth).then((result) => {
+                console.log('Anonymous sign-in successful for testing');
+            }).catch((error) => {
+                console.log('Anonymous sign-in failed, continuing without user');
+            });
+        }
+        
+        // Check authentication
+        onAuthStateChanged(auth, async (user) => {
+            console.log('Auth state changed:', user ? 'User logged in' : 'No user'); // Debug log
+            
+            if (!user) {
+                console.log('No user found, redirecting to login'); // Debug log
+                window.location.href = './login.html';
+                return;
+            }
+
+            console.log('User authenticated:', {
+                uid: user.uid,
+                email: user.email,
+                displayName: user.displayName,
+                emailVerified: user.emailVerified
+            }); // Debug log
+
+            // Check if email is verified (for email/password users)
+            // Temporarily disabled for testing - allow unverified users to submit requests
+            if (!user.emailVerified && user.providerData[0]?.providerId === 'password') {
+                console.log('Email not verified, but allowing access for testing'); // Debug log
+                // window.location.href = './email-verification.html';
+                // return;
+            }
+
+            currentUser = user;
+            console.log('Current user set:', currentUser.uid); // Debug log
+            
+            // Test Firebase connection
+            const connectionTest = await testFirebaseConnection();
+            console.log('Firebase connection test result:', connectionTest);
+            
+            updateUserInfo(user);
+            setupProfileDropdown();
+            subscribeToRealTimeData(user.uid);
+            
+            // Update notification badge
+            updateNotificationBadge();
+        });
+    });
+
+    // Cleanup function to unsubscribe from real-time data
+    window.addEventListener('beforeunload', function() {
+        if (unsubscribeRequests) {
+            unsubscribeRequests();
+        }
+    });
+
+    // Also cleanup when navigating away (for SPA behavior)
+    window.addEventListener('pagehide', function() {
+        if (unsubscribeRequests) {
+            unsubscribeRequests();
+        }
+    });
+
+    // Update user information
+    function updateUserInfo(user) {
+        const userGreeting = document.getElementById('userGreeting');
+        
+        if (user.displayName) {
+            userGreeting.textContent = `Hello, ${user.displayName.split(' ')[0]} 👋`;
+        } else if (user.email) {
+            userGreeting.textContent = `Hello, ${user.email.split('@')[0]} 👋`;
+        }
+
+        // Load user profile from Firestore for better avatar handling
+        loadUserProfile(user);
+    }
+
+    // Load user profile
+    async function loadUserProfile(user) {
+        try {
+            const userDoc = await getDoc(doc(db, 'users', user.uid));
+            if (userDoc.exists()) {
+                const userProfile = userDoc.data();
+                updateUserAvatar(user, userProfile);
+                updateProfileDropdown(userProfile);
+            } else {
+                updateUserAvatar(user);
+                updateProfileDropdown(null, user);
+            }
+        } catch (error) {
+            console.error('Error loading user profile:', error);
+            updateUserAvatar(user);
+            updateProfileDropdown(null, user);
+        }
+    }
+
+    // Update user avatar display
+    function updateUserAvatar(user, profile = null) {
+        const userPhoto = document.getElementById('userPhoto');
+        const userInitials = document.getElementById('userInitials');
+        
+        // Check if user has a photo URL (from Google login)
+        if (user.photoURL) {
+            userPhoto.src = user.photoURL;
+            userPhoto.style.display = 'block';
+            userInitials.style.display = 'none';
+        } else if (profile && profile.photoURL) {
+            // Check if profile has a photo URL
+            userPhoto.src = profile.photoURL;
+            userPhoto.style.display = 'block';
+            userInitials.style.display = 'none';
+        } else {
+            // Generate avatar with initials
+            const firstName = profile?.firstName || user.displayName?.split(' ')[0] || '';
+            const lastName = profile?.lastName || user.displayName?.slice(1).join(' ') || '';
+            const initials = generateInitials(firstName, lastName);
+            
+            if (initials) {
+                userInitials.textContent = initials;
+                userInitials.style.backgroundColor = generateAvatarColor(firstName + lastName);
+                userInitials.style.display = 'flex';
+                userPhoto.style.display = 'none';
+            } else {
+                // Fallback to default image
+                userPhoto.src = './images/chat_lady.png';
+                userPhoto.style.display = 'block';
+                userInitials.style.display = 'none';
+            }
+        }
+    }
+
+    // Update profile dropdown
+    function updateProfileDropdown(profile, user = null) {
+        const userName = document.getElementById('userName');
+        const userEmail = document.getElementById('userEmail');
+        
+        if (profile) {
+            userName.textContent = `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'User';
+            userEmail.textContent = profile.email || user?.email || '';
+        } else if (user) {
+            userName.textContent = user.displayName || 'User';
+            userEmail.textContent = user.email || '';
+        }
+    }
+
+    // Generate avatar initials from name
+    function generateInitials(firstName, lastName) {
+        const first = firstName ? firstName.charAt(0).toUpperCase() : '';
+        const last = lastName ? lastName.charAt(0).toUpperCase() : '';
+        return first + last;
+    }
+
+    // Generate avatar background color based on name
+    function generateAvatarColor(name) {
+        const colors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
+            '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9'
+        ];
+        let hash = 0;
+        for (let i = 0; i < name.length; i++) {
+            hash = name.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        return colors[Math.abs(hash) % colors.length];
+    }
+
+    // Setup profile dropdown
+    function setupProfileDropdown() {
+        const profileAvatar = document.getElementById('userProfile');
+        const profileDropdown = document.getElementById('profileDropdown');
+
+        profileAvatar.addEventListener('click', () => {
+            profileDropdown.classList.toggle('show');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!profileAvatar.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+    }
+
+    // Update notification badge
+    function updateNotificationBadge() {
+        const notificationBadge = document.getElementById('notificationBadge');
+        // For now, set to 0, but this could be updated with real notification data
+        notificationBadge.textContent = '0';
+        notificationBadge.style.display = 'none'; // Hide if no notifications
+    }
+
+    // Global logout function
+    window.logout = async function() {
+        try {
+            await authService.signOut();
+            window.location.href = './login.html';
+        } catch (error) {
+            console.error('Logout error:', error);
+            // Use notification service if available, otherwise fallback to alert
+            if (window.notificationService) {
+                window.notificationService.error('Error logging out. Please try again.');
+            } else {
+                alert('Error logging out. Please try again.');
+            }
+        }
+    };
+
+    // Debug functions
+    function updateDebugInfo() {
+        const debugInfo = document.getElementById('debugInfo');
+        if (!debugInfo) return;
+        
+        debugInfo.innerHTML = `
+            <div><strong>User:</strong> ${currentUser ? currentUser.uid : 'Not logged in'}</div>
+            <div><strong>Email:</strong> ${currentUser ? currentUser.email : 'N/A'}</div>
+            <div><strong>Auth State:</strong> ${currentUser ? 'Authenticated' : 'Not authenticated'}</div>
+            <div><strong>Timestamp:</strong> ${new Date().toLocaleTimeString()}</div>
+        `;
+    }
+
+    // Show debug panel with Ctrl+Shift+D
+    document.addEventListener('keydown', function(e) {
+        if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+            e.preventDefault();
+            const debugPanel = document.getElementById('debugPanel');
+            debugPanel.style.display = debugPanel.style.display === 'none' ? 'block' : 'none';
+            if (debugPanel.style.display === 'block') {
+                updateDebugInfo();
+            }
+        }
+    });
+
+    // Subscribe to real-time data updates
+    function subscribeToRealTimeData(userId) {
+        if (unsubscribeRequests) unsubscribeRequests();
+        
+        unsubscribeRequests = databaseService.subscribeToUserRequests(userId, (requests) => {
+            updateDashboardStats(requests);
+            updateRecentActivity(requests);
+            updateNotifications(requests);
+        });
+    }
+
+    // Update dashboard statistics in real-time
+    function updateDashboardStats(requests) {
+        const stats = databaseService.getDashboardStats(requests);
+        
+        document.getElementById('upcomingPickupsCount').textContent = stats.upcoming;
+        document.getElementById('pendingRequestsCount').textContent = stats.pending;
+        document.getElementById('completedRequestsCount').textContent = stats.completed;
+    }
+
+    // Update recent activity in real-time
+    function updateRecentActivity(requests) {
+        const activityList = document.getElementById('activityList');
+        
+        if (requests.length === 0) {
+            activityList.innerHTML = '<div style="color:#888; text-align: center; padding: 2rem;">No requests yet. Schedule your first pickup!</div>';
+        } else {
+            activityList.innerHTML = requests.map(renderActivityItem).join('');
+        }
+    }
+
+    // Update notifications in real-time
+    function updateNotifications(requests) {
+        const notificationBadge = document.getElementById('notificationBadge');
+        const pendingCount = requests.filter(req => req.status === 'pending').length;
+
+        if (pendingCount > 0) {
+            notificationBadge.textContent = pendingCount;
+            notificationBadge.style.display = 'inline-block';
+        } else {
+            notificationBadge.style.display = 'none';
+        }
+    }
+
+    // Render activity item
+    function renderActivityItem(request) {
+        const color = databaseService.getStatusColor(request.status);
+        const icon = databaseService.getStatusIcon(request.status);
+        
+        let actions = '';
+        if (request.status === 'pending') {
+            actions = `<button class="action-btn" style="padding:0.3rem 1.2rem; margin-left:1rem; font-size:0.95rem;" onclick="window.cancelRequest('${request.id}')">Cancel</button>`;
+        } else if (request.status === 'scheduled') {
+            actions = `
+                <button class="action-btn" style="padding:0.3rem 1.2rem; margin-left:1rem; font-size:0.95rem;" onclick="window.editRequest('${request.id}')">Edit Details</button>
+                <button class="action-btn" style="padding:0.3rem 1.2rem; margin-left:0.5rem; font-size:0.95rem;" onclick="window.rescheduleRequest('${request.id}')">Reschedule</button>
+            `;
+        }
+        
+        return `<div class="activity-item ${request.status}">
+            <span class="activity-status-icon">${icon}</span>
+            <div class="activity-info">
+                <span class="activity-title">${request.type || 'Pickup Request'} <span class="activity-status" style="margin-left:0.5rem; background:${color}22;color:${color};padding:0.2em 0.7em;border-radius:8px;">${request.type || 'Pickup'}</span></span>
+                <span class="activity-address">${request.wasteDescription || request.address || ''}</span>
+                <span class="activity-address"><span>📅 ${request.date} at ${request.time}</span> &nbsp; <span>📍 ${request.address}</span></span>
+            </div>
+            <span class="activity-status ${request.status}">${request.status}</span>
+            <span class="activity-time">${databaseService.formatTimestamp(request.createdAt)}</span>
+            ${actions}
+        </div>`;
+    }
+
+    // Cancel and Edit logic
+    window.cancelRequest = async function(requestId) {
+      if (!confirm('Are you sure you want to cancel this request?')) return;
+      try {
+        await databaseService.cancelRequest(requestId);
+        // Placeholder for notification/email
+        console.log('Notification: Request cancelled (ID:', requestId, ')');
+        alert('Request cancelled.');
+      } catch (err) {
+        alert('Error cancelling request.');
+      }
+    };
+    
+    window.editRequest = async function(requestId) {
+      // Fetch request data
+      try {
+        const req = await databaseService.getRequest(requestId);
+        if (!req) return alert('Request not found.');
+        // Open modal and pre-fill fields
+        document.getElementById('requestModal').style.display = 'flex';
+        document.getElementById('requestType').value = req.type;
+        ['typeRegular','typeBulk','typeSpecial','typeEmergency'].forEach(id => document.getElementById(id).classList.remove('selected'));
+        if (req.type === 'Regular Pickup') document.getElementById('typeRegular').classList.add('selected');
+        if (req.type === 'Bulk Items') document.getElementById('typeBulk').classList.add('selected');
+        if (req.type === 'Special Waste') document.getElementById('typeSpecial').classList.add('selected');
+        if (req.type === 'Emergency') document.getElementById('typeEmergency').classList.add('selected');
+        document.getElementById('pickupAddress').value = req.address;
+        document.getElementById('contactPhone').value = req.phone;
+        document.getElementById('pickupDate').value = req.date;
+        document.getElementById('pickupTime').value = req.time;
+        document.getElementById('wasteDescription').value = req.wasteDescription || '';
+        document.getElementById('specialInstructions').value = req.specialInstructions || '';
+        // Set edit mode
+        pickupRequestForm.setAttribute('data-edit-id', requestId);
+      } catch (err) {
+        alert('Error loading request for edit.');
+      }
+    };
+
+    window.rescheduleRequest = async function(requestId) {
+      // For now, just open the edit modal
+      // In a real app, you might want a separate reschedule flow
+      window.editRequest(requestId);
+    };
+
+    window.cancelUserRequest = async function(requestId) {
+      // Alias for cancelRequest to maintain compatibility
+      window.cancelRequest(requestId);
+    };
+
+    // Test request submission function
+    window.testRequestSubmission = async function() {
+        if (!currentUser) {
+            alert('No user logged in');
+            return;
+        }
+        
+        try {
+            console.log('Testing request submission...');
+            
+            const testRequest = {
+                userId: currentUser.uid,
+                userEmail: currentUser.email,
+                userName: currentUser.displayName || currentUser.email,
+                type: 'Test Request',
+                address: '123 Test Street',
+                phone: '555-123-4567',
+                date: new Date().toISOString().split('T')[0],
+                time: 'Morning (8am - 12pm)',
+                wasteDescription: 'Test waste description',
+                specialInstructions: 'Test instructions'
+            };
+            
+            const result = await databaseService.createRequest(testRequest);
+            console.log('Test request submitted successfully:', result);
+            alert('Test request submitted successfully! Check console for details.');
+            
+        } catch (error) {
+            console.error('Test request failed:', error);
+            alert('Test request failed: ' + error.message);
+        }
+    };
+    pickupRequestForm.onsubmit = async function(e) {
+      e.preventDefault();
+      
+      // Clear previous messages
+      pickupRequestMsg.style.display = 'none';
+      document.getElementById('typeError').style.display = 'none';
+      
+      // Show loading state
+      const submitBtn = pickupRequestForm.querySelector('button[type="submit"]');
+      const originalBtnText = submitBtn.textContent;
+      submitBtn.textContent = 'Submitting...';
+      submitBtn.disabled = true;
+      
+      try {
+        // Validate authentication
+        if (!currentUser) {
+          console.log('No current user, attempting anonymous sign-in...');
+          try {
+            const result = await signInAnonymously(auth);
+            currentUser = result.user;
+            console.log('Anonymous sign-in successful for request submission');
+          } catch (error) {
+            throw new Error('You must be logged in to submit a request. Please refresh the page and try again.');
+          }
+        }
+        
+        // Validate required fields
+        const type = document.getElementById('requestType').value;
+        if (!type) {
+          document.getElementById('typeError').textContent = 'Please select a request type.';
+          document.getElementById('typeError').style.display = 'block';
+          return;
+        }
+        
+        const address = document.getElementById('pickupAddress').value.trim();
+        const phone = document.getElementById('contactPhone').value.trim();
+        const date = document.getElementById('pickupDate').value;
+        const time = document.getElementById('pickupTime').value;
+        
+        if (!address || !phone || !date || !time) {
+          pickupRequestMsg.textContent = 'Please fill all required fields.';
+          pickupRequestMsg.style.color = 'red';
+          pickupRequestMsg.style.display = 'block';
+          return;
+        }
+        
+        // Validate date is not in the past
+        const selectedDate = new Date(date);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (selectedDate < today) {
+          pickupRequestMsg.textContent = 'Please select a future date for pickup.';
+          pickupRequestMsg.style.color = 'red';
+          pickupRequestMsg.style.display = 'block';
+          return;
+        }
+        
+        // Collect optional fields
+        const wasteDescription = document.getElementById('wasteDescription').value.trim();
+        const specialInstructions = document.getElementById('specialInstructions').value.trim();
+        const editId = pickupRequestForm.getAttribute('data-edit-id');
+        
+        // Prepare request details
+        let requestDetails = {
+          type,
+          address,
+          phone,
+          date,
+          time,
+          wasteDescription,
+          specialInstructions
+        };
+        
+        console.log('Submitting request:', requestDetails); // Debug log
+        
+        if (editId) {
+          // Update existing request
+          await databaseService.updateRequest(editId, requestDetails);
+          pickupRequestForm.removeAttribute('data-edit-id');
+          pickupRequestMsg.textContent = 'Request updated successfully!';
+          pickupRequestMsg.style.color = 'green';
+          pickupRequestMsg.style.display = 'block';
+        } else {
+          // Create new request
+          const result = await databaseService.createRequest({
+            userId: currentUser.uid,
+            userEmail: currentUser.email,
+            userName: currentUser.displayName || currentUser.email,
+            ...requestDetails
+          });
+          
+          console.log('Request created successfully:', result); // Debug log
+          
+          // Store details for confirmation page
+          sessionStorage.setItem('lastRequestDetails', JSON.stringify(requestDetails));
+          
+          // Show success message
+          pickupRequestMsg.textContent = 'Request submitted successfully! Redirecting...';
+          pickupRequestMsg.style.color = 'green';
+          pickupRequestMsg.style.display = 'block';
+          
+          // Reset form and close modal
+          pickupRequestForm.reset();
+          document.getElementById('requestType').value = '';
+          ['typeRegular','typeBulk','typeSpecial','typeEmergency'].forEach(id => 
+            document.getElementById(id).classList.remove('selected')
+          );
+          
+          // Redirect to confirmation page
+          setTimeout(() => { 
+            window.location.href = 'request-confirmation.html'; 
+          }, 1000);
+        }
+        
+      } catch (err) {
+        console.error('Error submitting request:', err); // Debug log
+        
+        let errorMessage = 'Error submitting request. Please try again.';
+        
+        // Provide more specific error messages
+        if (err.message.includes('permission-denied')) {
+          errorMessage = 'Permission denied. Please check your authentication status.';
+        } else if (err.message.includes('unavailable')) {
+          errorMessage = 'Service temporarily unavailable. Please try again later.';
+        } else if (err.message.includes('not-found')) {
+          errorMessage = 'Database connection error. Please refresh and try again.';
+        } else if (err.message.includes('must be logged in')) {
+          errorMessage = err.message;
+        }
+        
+        pickupRequestMsg.textContent = errorMessage;
+        pickupRequestMsg.style.color = 'red';
+        pickupRequestMsg.style.display = 'block';
+        
+      } finally {
+        // Reset button state
+        submitBtn.textContent = originalBtnText;
+        submitBtn.disabled = false;
+      }
+    };
+
+    // --- Display user's requests ---
+    const myRequestsList = document.getElementById('myRequestsList');
+    function renderRequestItem(req) {
+      const statusColors = {pending:'#f39c12', scheduled:'#2980b9', completed:'#27ae60', cancelled:'#e74c3c'};
+      const color = statusColors[req.status] || '#888';
+      let actions = '';
+      if (req.status === 'pending') {
+        actions = `<button class='action-btn' style='margin-left:1em;' onclick='window.cancelUserRequest("${req.id}")'>Cancel</button>`;
+      }
+      return `<div style="border:1.5px solid #eee;padding:1.2rem 1.5rem;border-radius:12px;background:#fafbfc;box-shadow:0 2px 8px #0001;">
+        <div style="font-size:1.1rem;font-weight:600;margin-bottom:0.3rem;">${req.type} <span style="font-size:0.95rem;font-weight:400;background:${color}22;color:${color};padding:0.2em 0.7em;border-radius:8px;margin-left:0.7em;">${req.status}</span></div>
+        <div style="margin-bottom:0.2rem;"><b>Date:</b> ${req.date} &nbsp; <b>Time:</b> ${req.time}</div>
+        <div style="margin-bottom:0.2rem;"><b>Address:</b> ${req.address}</div>
+        <div style="margin-bottom:0.2rem;"><b>Phone:</b> ${req.phone}</div>
+        ${req.wasteDescription ? `<div style='margin-bottom:0.2rem;'><b>Description:</b> ${req.wasteDescription}</div>` : ''}
+        ${req.specialInstructions ? `<div style='margin-bottom:0.2rem;'><b>Instructions:</b> ${req.specialInstructions}</div>` : ''}
+        <div style="font-size:0.9rem;color:#888;margin-top:0.3rem;">Requested: ${req.createdAt ? new Date(req.createdAt.seconds*1000).toLocaleString() : '...'}</div>
+        <div>${actions}</div>
+      </div>`;
+    }
+    function showMyRequests(requests) {
+      if (!requests.length) {
+        myRequestsList.innerHTML = '<div style="color:#888;">No pickup requests yet.</div>';
+        return;
+      }
+      myRequestsList.innerHTML = requests.map(renderRequestItem).join('');
+    }
+    </script>
+    <style>
+.modal-request-btn.selected {
+  border: 2.5px solid #27ae60 !important;
+  background: #eafaf1 !important;
+  box-shadow: 0 2px 8px #27ae6011;
+}
+
+/* Debug panel styles */
+#debugPanel {
+  font-family: 'Courier New', monospace;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+#debugPanel button {
+  font-size: 0.7rem;
+  transition: background-color 0.2s;
+}
+
+#debugPanel button:hover {
+  opacity: 0.8;
+}
+
+/* Add a small indicator for debug mode */
+.debug-indicator {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: #333;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.6rem;
+  z-index: 999;
+}
+</style>
+    <script src="./js/mobile-nav.js"></script>
+</body>
+</html> 
